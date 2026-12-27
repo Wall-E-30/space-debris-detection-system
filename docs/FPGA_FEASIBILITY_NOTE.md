@@ -98,8 +98,8 @@ flowchart LR
 +--------------------------+---------------------+-------------------+--------------------+
 | Hardware Architecture    | Operating Frequency | Inference Latency | Power Dissipation  |
 +--------------------------+---------------------+-------------------+--------------------+
-| Raspberry Pi 4 (Cortex-A72)| 1.50 GHz (4 cores)| ~190.00 ms (INT8) | ~4.80 W            |
-| Raspberry Pi 5 (Cortex-A76)| 2.40 GHz (4 cores)| ~92.00 ms (INT8)  | ~6.50 W            |
+| Raspberry Pi 4 (Cortex-A72)| 1.50 GHz (4 cores)| ~190.00 ms *(proj., no Pi 4)* | ~4.80 W            |
+| Raspberry Pi 5 (Cortex-A76)| 2.40 GHz (4 cores)| 144.83 ms (FP32, meas.) / ~92 ms *(INT8 proj.)* | ~6.50 W |
 | AMD Kria KV260 (DPU B2304)| 325 MHz (FPGA Core)| **~14.50 ms**     | **~3.20 W (Core)** |
 | Microchip RT PolarFire   | 250 MHz (Math Blks) | **~24.80 ms**     | **~2.10 W**        |
 +--------------------------+---------------------+-------------------+--------------------+

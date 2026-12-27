@@ -24,6 +24,27 @@ import numpy as np
 import psutil
 
 
+def _detect_precision(model_path: Path) -> str:
+    """Detect model precision from ONNX graph quantization ops or filename."""
+    if model_path.suffix.lower() == ".onnx":
+        try:
+            import onnx
+
+            model = onnx.load(str(model_path), load_external_data=False)
+            op_types = {node.op_type for node in model.graph.node}
+            if op_types & {"QuantizeLinear", "DequantizeLinear", "QLinearConv", "QLinearMatMul", "ConvInteger"}:
+                return "int8"
+        except Exception:
+            pass
+
+    name = model_path.name.lower()
+    if any(tok in name for tok in ("int8", "uint8", "qdq")):
+        return "int8"
+    if any(tok in name for tok in ("fp16", "half")):
+        return "fp16"
+    return "fp32"
+
+
 def benchmark_onnx(
     model_path: str,
     imgsz: int = 640,
@@ -110,7 +131,7 @@ def benchmark_onnx(
     return {
         "engine": engine_name,
         "format": "onnx",
-        "precision": "fp32",
+        "precision": _detect_precision(model_file),
         "model": str(model_file.name),
         "device": "cuda" if "CUDAExecutionProvider" in session.get_providers() else "cpu",
         "imgsz": imgsz,
@@ -194,7 +215,7 @@ def benchmark_ncnn(
     return {
         "engine": f"NCNN (threads={threads})",
         "format": "ncnn",
-        "precision": "fp32",
+        "precision": _detect_precision(model_path),
         "model": str(model_path.name),
         "imgsz": imgsz,
         "threads": threads,

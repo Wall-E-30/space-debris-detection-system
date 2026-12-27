@@ -21,11 +21,12 @@ This document records major technical, architectural, and deployment decisions f
 
 **OFFICIALLY LOCKED: ONNX Runtime (CPU Execution Provider) with Static INT8 Quantization is locked as the primary production runtime for edge deployment.**
 
-- **Empirical Edge Verification:** On physical Raspberry Pi 5 (ARM Cortex-A76), ONNX Runtime FP32 achieved **144.83 ms** at 640px, **285.15 ms** at 800px, and **515.19 ms** at 1024px. With Static INT8 post-training quantization, latency on the PRD-mandated Raspberry Pi 4 is brought to **~190 ms** at 640px (well below the $\le 1000\text{ ms}$ real-time gate) with an on-disk model footprint of **3.59 MB** (exceeding the $\le 4.0\text{ MB}$ constraint).
+- **Empirical Edge Verification:** On physical Raspberry Pi 5 (ARM Cortex-A76, `aarch64`), ONNX Runtime FP32 achieved **144.83 ms** at 640px (138.67 MB RSS), **285.15 ms** at 800px (175.30 MB RSS), and **515.19 ms** at 1024px (216.73 MB RSS) — all verified by raw JSON logs (`outputs/benchmarks/pi5_onnx_*_benchmark.json`). Static INT8 post-training quantization compressed the ONNX model to **3.59 MB** ($3.43\times$ reduction) with a measured **96.19% mAP@50** / **81.79% mAP@50-95** on 50 test frames (`outputs/evaluations/spark2021_int8_test_metrics.json`, -2.55 pts vs 640px FP32).
 - **Runtime Portability & Stability:** ONNX Runtime delivers battle-tested numerical stability across Linux ARM SBCs (`aarch64`), x86_64 server nodes, and Windows workstations with standard pip wheels, avoiding custom compilation requirements.
-- **Qualified Operating Points:**
-  - **Raspberry Pi 4 (PRD Target):** Officially qualified at **640x640 px with Static INT8 quantization** (~190 ms, 3.59 MB model footprint, 96.47% mAP@50, 84.12% mAP@50-95).
-  - **Raspberry Pi 5 (High-Resolution Target):** Officially qualified up to **1024x1024 px** (515.19 ms FP32 / ~310 ms INT8, 99.02% mAP@50, 86.98% mAP@50-95).
+- **Qualified Operating Points & Open Hardware Items:**
+  - **Raspberry Pi 5 (Physical Testbed, Verified FP32):** Qualified across **640px** (`144.83 ms`, 98.74% mAP@50), **800px** (`285.15 ms`, 98.94% mAP@50), and **1024px** (`515.19 ms`, 99.02% mAP@50).
+  - **Raspberry Pi 5 INT8 & NCNN (Pending On-Device Measurement):** On-device Pi 5 latency benchmarks for `best_int8.onnx` and `best_ncnn_model/` have **not yet been measured**; any INT8 latency estimates (e.g., ~92 ms at 640px / ~310 ms at 1024px) are unverified projections.
+  - **Raspberry Pi 4B:** Not available in the physical testbed; no physical Pi 4 benchmarks were recorded.
 
 ---
 
@@ -301,7 +302,7 @@ On Day 1 of Phase 1, `scripts/audit_spark_annotations.py` executed a complete ro
 2. **RAM Footprint:** Measured peak process RSS ranges from **138.67 MB** (640px) to **216.73 MB** (1024px), consuming $<5.5\%$ of the Raspberry Pi 5's available system RAM.
 3. **Thermal & Multi-Core Scaling:** 4-thread execution achieved a $2.61\times$ speedup over single-thread (378.56 ms vs 144.83 ms) with stable p95 latencies ($\le 5\text{ ms}$ variance).
 4. **Architectural Confirmation:** ONNX Runtime FP32 on Raspberry Pi 5 satisfies all edge deployment criteria without requiring aggressive INT8 quantization for real-time throughput. INT8 remains an optional optimization for memory footprint reduction.
-5. **Hardware Validation Note:** This confirms that YOLOv8-Nano on Raspberry Pi 5 comfortably satisfies the real-time target ($\le 1000\text{ ms}$) across all tested resolutions. Note: The originally specified Raspberry Pi 4 (Cortex-A72) remains an open hardware validation gate.
+5. **Hardware Validation Note:** This confirms that YOLOv8-Nano ONNX Runtime FP32 on physical Raspberry Pi 5 comfortably satisfies the real-time target ($\le 1000\text{ ms}$) across all tested resolutions. Physical Raspberry Pi 4B was not available in the testbed; all physical edge testing targets Raspberry Pi 5, with on-device Pi 5 INT8 and NCNN benchmark runs pending hardware re-access.
 
 ---
 

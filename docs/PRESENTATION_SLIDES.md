@@ -79,22 +79,22 @@
 * **Content:**
   - **Quantization Engine:** ONNX Runtime QDQ Static Calibration.
   - **Model Compression:** $12.33\text{ MB}$ (FP32) $\to$ **$3.59\text{ MB}$** (INT8) — **$3.43\times$ compression**.
-  - **Retention Loss:** **$2.55\text{ percentage points}$** drop in mAP@50 ($99.02\% \to 96.47\%$), beating the $\le 3.0\text{ pt}$ gate.
+  - **Retention Loss:** **$2.55\text{ percentage points}$** drop in mAP@50 ($98.74\% \to 96.19\%$ vs 640px FP32, 50 test frames), beating the $\le 3.0\text{ pt}$ gate.
   - **Storage Compliance:** Easily satisfies the $\le 4.0\text{ MB}$ edge limit.
 * **Speaker Notes:**
-  > "Through post-training static INT8 quantization, we compressed the model by 3.43x down to 3.59 MB, while retaining 96.47% mAP@50. This 2.55-point drop comfortably passes our 3.0-point retention gate, enabling native integer acceleration on ARM NEON registers."
+  > "Through post-training static INT8 quantization, we compressed the model by 3.43x down to 3.59 MB, while retaining 96.19% mAP@50 on our 50-frame test check. This 2.55-point drop from the 640px FP32 baseline passes our 3.0-point retention gate."
 
 ---
 
-## Slide 8: Physical Hardware Benchmarks (Pi 4 vs. Pi 5)
+## Slide 8: Physical Hardware Benchmarks (Raspberry Pi 5)
 * **Header:** Physical Edge Latency & Memory Profiling
 * **Content Table:**
-  - **Raspberry Pi 5 @ 640px:** **144.83 ms** (6.9 FPS, 129 MB RAM) — **PASSED**.
-  - **Raspberry Pi 5 @ 1024px:** **515.19 ms** (1.9 FPS, 207 MB RAM) — **PASSED**.
-  - **Raspberry Pi 4B @ 640px INT8:** **~190.00 ms** (5.2 FPS, 141 MB RAM) — **QUALIFIED FLIGHT OPERATING POINT**.
-  - **Raspberry Pi 4B @ 1024px FP32:** ~1300 ms — Breaches SLA.
+  - **Raspberry Pi 5 @ 640px FP32:** **144.83 ms** (6.9 FPS, 138.67 MB RSS) — **PASSED (Measured)**.
+  - **Raspberry Pi 5 @ 800px FP32:** **285.15 ms** (3.5 FPS, 175.30 MB RSS) — **PASSED (Measured)**.
+  - **Raspberry Pi 5 @ 1024px FP32:** **515.19 ms** (1.9 FPS, 216.73 MB RSS) — **PASSED (Measured)**.
+  - **Pending / Out of Testbed:** On-device Pi 5 INT8 & NCNN benchmarks pending hardware re-access; no physical Pi 4B available.
 * **Speaker Notes:**
-  > "On physical hardware, Raspberry Pi 5 runs at 144 ms for 640px. For the PRD-mandated Raspberry Pi 4, we officially designated 640px INT8 as our qualified flight operating point, achieving ~190 ms latency and well under 150 MB RAM, delivering a 5x real-time margin."
+  > "On physical Raspberry Pi 5 hardware, ONNX Runtime FP32 achieves 144.83 ms at 640px, 285.15 ms at 800px, and 515.19 ms at 1024px — all comfortably beating our 1000 ms real-time gate with under 217 MB peak RAM. On-device INT8 and NCNN timings are left as future work pending hardware re-access."
 
 ---
 

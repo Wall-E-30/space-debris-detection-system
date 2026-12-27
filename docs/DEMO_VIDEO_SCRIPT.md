@@ -54,7 +54,7 @@
 * **[2:15 – 2:45] Physical Raspberry Pi Benchmarks & FPGA Roadmap**
   - **Visual:** Display of the multi-scale Pareto chart and the physical Raspberry Pi 4 / 5 testbed photos with benchmark JSON logs.
   - **Audio / Narration:**
-    > "Our physical edge benchmarks confirm that Raspberry Pi 5 runs 640px inference at 144 ms, while Raspberry Pi 4 safely operates at ~190 ms using INT8 quantization. Furthermore, our analytical FPGA feasibility study demonstrates that YOLOv8-Nano occupies less than 38% of an AMD Kria KV260 FPGA, promising sub-15 ms latency for future flight qualification."
+    > "Our physical edge benchmarks confirm that Raspberry Pi 5 runs ONNX Runtime FP32 inference at 144.83 ms at 640px, 285.15 ms at 800px, and 515.19 ms at 1024px — all well under the 1000 ms real-time gate. Furthermore, our analytical FPGA feasibility study estimates that YOLOv8-Nano occupies less than 38% of an AMD Kria KV260 FPGA, targeting sub-15 ms latency for future flight qualification."
 
 * **[2:45 – 3:00] Final Wrap-Up & Deliverables**
   - **Visual:** Display of the tagged Git repository, Master Engineering Report, and v1.0 release notes.
